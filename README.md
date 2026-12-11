@@ -2,7 +2,7 @@
 
 一个纯静态的单页圣诞贺卡：**信封 → 拆信 → 3D 圣诞树生长 → 弹出贺卡**，附带「自己做一张」的制作端，生成的祝福全部编码在链接 `#d=` 里，不需要任何后端。
 
-- 线上地址：https://heka.pages.dev （Cloudflare Pages 自动部署）
+- 线上地址：https://heka.jeeyuu.workers.dev （Cloudflare Workers 静态资源 + Git 自动部署）
 - 技术栈：原生 HTML/CSS/JS + Three.js 0.160（本地 vendor，不依赖公网 CDN）
 
 ## 目录结构
@@ -24,18 +24,18 @@ npx serve dist     # 或 python3 -m http.server -d dist 8080
 
 需要 http 服务打开（ES module 不支持 file:// 直接访问）。
 
-## 部署（Cloudflare Pages）
+## 部署（Cloudflare Workers 静态资源）
 
-Workers & Pages → Create → Pages → Connect to Git → 选本仓库，配置：
+Workers 和 Pages → 创建应用程序 → 来自 Git 仓库 → 选 `heka`，配置：
 
 | 项 | 值 |
 | --- | --- |
-| Framework preset | None |
 | Build command | `npm run build` |
-| Build output directory | `dist` |
+| Deploy command | `npx wrangler deploy` |
 | Node version | 18 以上（默认即可） |
 
-之后每次 push 到 `main`，Cloudflare 自动构建并发布；PR 会生成预览链接。
+`build.mjs` 生成 `dist/`，`wrangler.jsonc` 把 `dist/` 作为静态资源上传，`_headers` 在静态资源里同样生效。
+之后每次 push 到 `main` 自动构建发布；PR 生成预览版本。手动部署：`npm run build && npx wrangler deploy`。
 
 ## 分享链接格式
 
