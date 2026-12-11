@@ -1,0 +1,112 @@
+// 构建脚本：把 src/page.html 打成可直接静态托管的 dist/
+// - three / qrcode 从 node_modules 复制到 dist/vendor（不用公网 CDN，国内也能打开）
+// - 背景音乐：优先下载到 dist/assets/bgm.mp3，失败则保留原托管地址
+// 用法：npm install && npm run build
+
+import fs from 'node:fs';
+import path from 'node:path';
+
+const root = process.cwd();
+const dist = path.join(root, 'dist');
+const BGM_REMOTE = 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JWRybDirhoUYYHxXK15cBVDmnmT';
+
+const THREE_BUILD = path.join(root, 'node_modules/three/build/three.module.js');
+const THREE_JSM = path.join(root, 'node_modules/three/examples/jsm');
+const QRCODE = path.join(root, 'node_modules/qrcode-generator/qrcode.js');
+
+const ADDONS = [
+  ['postprocessing', 'EffectComposer'],
+  ['postprocessing', 'RenderPass'],
+  ['postprocessing', 'UnrealBloomPass'],
+  ['postprocessing', 'OutputPass'],
+  ['postprocessing', 'Pass'],
+  ['postprocessing', 'ShaderPass'],
+  ['postprocessing', 'MaskPass'],
+  ['shaders', 'CopyShader'],
+  ['shaders', 'LuminosityHighPassShader'],
+  ['shaders', 'OutputShader'],
+  ['geometries', 'RoundedBoxGeometry'],
+];
+
+function copy(from, to) {
+  fs.mkdirSync(path.dirname(to), { recursive: true });
+  fs.copyFileSync(from, to);
+}
+
+/** 递归复制目录 */
+function copyDir(from, to) {
+  fs.mkdirSync(to, { recursive: true });
+  for (const entry of fs.readdirSync(from, { withFileTypes: true })) {
+    const s = path.join(from, entry.name);
+    const d = path.join(to, entry.name);
+    if (entry.isDirectory()) copyDir(s, d);
+    else fs.copyFileSync(s, d);
+  }
+}
+
+if (!fs.existsSync(THREE_BUILD)) {
+  console.error('缺少 three 依赖，请先执行 npm install');
+  process.exit(1);
+}
+
+fs.rmSync(dist, { recursive: true, force: true });
+fs.mkdirSync(dist, { recursive: true });
+
+// 1) three
+copy(THREE_BUILD, path.join(dist, 'vendor/three/build/three.module.js'));
+for (const [dir, name] of ADDONS) {
+  copy(path.join(THREE_JSM, dir, `${name}.js`), path.join(dist, `vendor/three/examples/jsm/${dir}/${name}.js`));
+}
+// RoundedBoxGeometry 只依赖 three 本身，无需附带其它文件
+
+// 2) qrcode
+copy(QRCODE, path.join(dist, 'vendor/qrcode.js'));
+
+// 3) 背景音乐
+let audioSrc = BGM_REMOTE;
+try {
+  const res = await fetch(BGM_REMOTE, { redirect: 'follow' });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const buf = Buffer.from(await res.arrayBuffer());
+  if (buf.length < 100 * 1024) throw new Error('文件过小，可能下载失败');
+  fs.mkdirSync(path.join(dist, 'assets'), { recursive: true });
+  fs.writeFileSync(path.join(dist, 'assets/bgm.mp3'), buf);
+  audioSrc = './assets/bgm.mp3';
+  console.log('背景音乐已下载：', (buf.length / 1024 / 1024).toFixed(2), 'MB');
+} catch (err) {
+  console.warn('背景音乐下载失败，回退到远端地址：', err.message);
+}
+
+// 4) 改写页面
+let html = fs.readFileSync(path.join(root, 'src/page.html'), 'utf8');
+
+const swaps = [
+  [
+    '"three": "https://fastly.jsdelivr.net/npm/three@0.160.0/build/three.module.js"',
+    '"three": "./vendor/three/build/three.module.js"',
+  ],
+  [
+    '"three/addons/": "https://fastly.jsdelivr.net/npm/three@0.160.0/examples/jsm/"',
+    '"three/addons/": "./vendor/three/examples/jsm/"',
+  ],
+  [
+    '<script src="https://fastly.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>',
+    '<script src="./vendor/qrcode.js"></script>',
+  ],
+];
+
+for (const [from, to] of swaps) {
+  if (!html.includes(from)) console.warn('未匹配到片段：', from.slice(0, 60));
+  html = html.split(from).join(to);
+}
+
+// 音频地址（页面里 http(s) 的 audio src 统一替换）
+html = html.replace(/src="https:\/\/media\.doubao\.com[^"]*"/, `src="${audioSrc}"`);
+
+fs.writeFileSync(path.join(dist, 'index.html'), html);
+
+// 5) 缓存策略
+const headers = fs.readFileSync(path.join(root, '_headers'), 'utf8');
+fs.writeFileSync(path.join(dist, '_headers'), headers);
+
+console.log('构建完成 →', dist);

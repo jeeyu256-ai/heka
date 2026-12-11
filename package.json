@@ -1,0 +1,13 @@
+{
+  "name": "heka",
+  "version": "2.1.0",
+  "private": true,
+  "description": "圣诞贺卡：信封 → 3D 生长圣诞树 → 贺卡，含制作端与专属分享链接",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "qrcode-generator": "1.4.4",
+    "three": "0.160.0"
+  }
+}
