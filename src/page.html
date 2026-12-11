@@ -1806,16 +1806,34 @@ function makeGift(cfg) {
 makeGift({ s: 1.04, x: -3.18, z: 0.06, ry:  0.46 });
 makeGift({ s: 0.80, x:  3.06, z: 0.30, ry: -0.62 });
 
-/* 窄屏（手机竖屏）把礼盒往里收，避免贴边被裁 */
+/* 礼盒贴着树的两侧：按镜头朝向摆放，旋转镜头时也不会跑到树后或出画 */
+const _gRight = new THREE.Vector3();
+const _gFwd = new THREE.Vector3();
 function layoutGifts() {
   const aspect = window.innerWidth / Math.max(window.innerHeight, 1);
   const inner = aspect < 0.88;
+  camera.updateMatrixWorld();
+  _gRight.setFromMatrixColumn(camera.matrixWorld, 0);
+  _gRight.y = 0;
+  if (_gRight.lengthSq() < 1e-6) _gRight.set(1, 0, 0);
+  _gRight.normalize();
+  _gFwd.set(0, 0, -1).applyQuaternion(camera.quaternion);
+  _gFwd.y = 0;
+  if (_gFwd.lengthSq() < 1e-6) _gFwd.set(0, 0, -1);
+  _gFwd.normalize();
+
+  const side = inner ? 3.55 : 3.15;
+  const depth = inner ? 0.75 : 0.45;   // 往镜头方向前移，落在树前侧而不是树冠里
+  const faceYaw = Math.atan2(_gFwd.x, _gFwd.z);
+
   for (let i = 0; i < gifts.length; i++) {
-    const cf = gifts[i].cfg;
-    const pull = inner ? 1.12 : 1;
-    gifts[i].group.position.x = cf.x * pull;
-    gifts[i].group.position.z = cf.z + (inner ? 0.9 : 0);
-    gifts[i].fit = inner ? 0.76 : 1;
+    const g = gifts[i].group;
+    const dir = i === 0 ? -1 : 1;
+    const d = side * (i === 0 ? 1 : 0.94);
+    g.position.set(_gRight.x * dir * d, 0, _gRight.z * dir * d);
+    g.position.addScaledVector(_gFwd, -depth);
+    g.rotation.y = faceYaw + dir * 0.34;
+    gifts[i].fit = inner ? 0.78 : 1;
   }
 }
 layoutGifts();
@@ -2329,6 +2347,7 @@ function animate() {
   burstUniforms.uTime.value = t;
 
   musicTick();
+  layoutGifts();
 
   /* ---------- 入场动画 ---------- */
   if (sceneStarted && !introT0) introT0 = performance.now();
