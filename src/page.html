@@ -873,6 +873,62 @@
   .rClose:hover{ color:#7a1a22; background:rgba(122,26,34,.08); }
   .rClose svg{ width:16px; height:16px; }
 
+  /* 邀请码弹层 */
+  .gate{
+    position:fixed; inset:0; z-index:90;
+    display:none; align-items:center; justify-content:center;
+    padding:20px;
+    background: radial-gradient(ellipse 62% 56% at 50% 50%, rgba(34,7,10,.66), rgba(4,1,2,.94));
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  .gate.open{ display:flex; }
+  .gateBox{
+    position:relative;
+    width:min(90vw, 360px);
+    border-radius:16px; padding:28px 24px 24px;
+    text-align:center;
+    background: radial-gradient(120% 90% at 50% -10%, #fffdf6, #f8eeda 48%, #f2e2c6);
+    color:#4a3225;
+    box-shadow: 0 46px 100px -36px rgba(0,0,0,.95), 0 0 0 2px #c9a15d, inset 0 0 0 1px rgba(255,255,255,.7);
+  }
+  .gateEyebrow{ font-size:10px; letter-spacing:.42em; text-indent:.42em; color:#a2804f; }
+  .gateBox h3{
+    margin:9px 0 8px; font-size:18px; font-weight:600;
+    letter-spacing:.14em; text-indent:.14em; color:#3c2417;
+  }
+  .gateTip{ font-size:12px; line-height:1.9; color:#7c6247; }
+  .gateInput{
+    width:100%; margin-top:16px; padding:12px 14px;
+    font-family:inherit; font-size:14px; letter-spacing:.22em; text-align:center;
+    color:#4a3225; background:rgba(140,105,60,.08);
+    border:1px dashed rgba(160,120,70,.45); border-radius:8px;
+    outline:none; transition: border-color .25s, background .25s;
+  }
+  .gateInput::placeholder{ letter-spacing:.1em; color:rgba(120,95,65,.45); }
+  .gateInput:focus{ border-color:#b08a4f; background:rgba(140,105,60,.12); }
+  .gateErr{
+    margin-top:8px; font-size:11px; letter-spacing:.06em; color:#a63a3f;
+    opacity:0; transition: opacity .25s;
+  }
+  .gateErr.show{ opacity:1; }
+  .gateBtn{
+    width:100%; margin-top:14px; padding:12px 10px; border-radius:999px;
+    font-family:inherit; font-size:12.5px; letter-spacing:.18em; text-indent:.18em;
+    color:#fbe6c0; background:#7a1a22; cursor:pointer;
+    box-shadow: 0 12px 26px -14px rgba(80,16,22,.9);
+    transition: transform .25s, box-shadow .3s;
+  }
+  .gateBtn:active{ transform:scale(.98); }
+  .gateClose{
+    position:absolute; top:10px; right:10px;
+    width:34px; height:34px; border-radius:50%;
+    display:grid; place-items:center;
+    background:transparent; color:#8a6a45; cursor:pointer;
+    transition: color .25s, background .25s;
+  }
+  .gateClose:hover{ color:#7a1a22; background:rgba(122,26,34,.08); }
+  .gateClose svg{ width:16px; height:16px; }
+
   @media (max-width: 900px){
     .edGrid{ grid-template-columns: minmax(0, 1fr); }
   }
@@ -954,6 +1010,23 @@
         <path d="M14.6 5.4l4 4"/>
       </svg>
     </button>
+  </div>
+</div>
+
+<!-- ========================= 视图：邀请码 ========================= -->
+<div class="gate" id="gate" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="gateBox">
+    <button class="gateClose" id="gateClose" type="button" aria-label="关闭">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18"/>
+      </svg>
+    </button>
+    <div class="gateEyebrow">INVITATION</div>
+    <h3 id="gateTitle">输 入 邀 请 码</h3>
+    <p class="gateTip">拿到邀请码后，就能做一张自己的贺卡。</p>
+    <input id="gateInput" class="gateInput" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32" placeholder="请输入邀请码">
+    <div class="gateErr" id="gateErr">邀请码不对，再试一次</div>
+    <button class="gateBtn" id="gateOk" type="button">进 入 制 作</button>
   </div>
 </div>
 
@@ -3064,20 +3137,91 @@ CardData.apply();
     }
   });
 
-  btnMake.addEventListener('click', function () {
+  /* ---------------- 邀请码 ---------------- */
+  /* 要换码只改这一行；链接后面带 ?k=邀请码 可免输入直接进制作端 */
+  var ACCESS_CODE = 'HEKA-2026';
+  var UNLOCK_KEY = 'heka.invite.ok';
+  var UNLOCK_MS = 30 * 24 * 60 * 60 * 1000; /* 解锁后记住 30 天 */
+
+  var gateEl = document.getElementById('gate');
+  var gateInput = document.getElementById('gateInput');
+  var gateErr = document.getElementById('gateErr');
+
+  function isUnlocked() {
+    try {
+      var k = new URLSearchParams(location.search).get('k');
+      if (k && k.trim().toUpperCase() === ACCESS_CODE) {
+        try { localStorage.setItem(UNLOCK_KEY, String(Date.now())); } catch (e) {}
+        return true;
+      }
+    } catch (e) {}
+    try {
+      var t = parseInt(localStorage.getItem(UNLOCK_KEY), 10) || 0;
+      return t > 0 && (Date.now() - t) < UNLOCK_MS;
+    } catch (e) { return false; }
+  }
+
+  function openGate() {
+    gateErr.classList.remove('show');
+    gateInput.value = '';
+    gateEl.classList.add('open');
+    gateEl.setAttribute('aria-hidden', 'false');
+    document.documentElement.style.overflow = 'hidden';
+    setTimeout(function () { try { gateInput.focus(); } catch (e) {} }, 80);
+  }
+
+  function closeGate() {
+    gateEl.classList.remove('open');
+    gateEl.setAttribute('aria-hidden', 'true');
+    document.documentElement.style.overflow = '';
+    if (/^#create/.test(location.hash || '')) {
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    }
+  }
+
+  function enterEditor() {
     if (location.hash !== '#create') location.hash = '#create';
     openEditor();
     ed.scrollTop = 0;
+  }
+
+  function requestEditor() {
+    if (isUnlocked()) { closeGate(); enterEditor(); return; }
+    openGate();
+  }
+
+  function submitCode() {
+    var v = (gateInput.value || '').trim().toUpperCase();
+    if (!v) { gateErr.textContent = '请先输入邀请码'; gateErr.classList.add('show'); return; }
+    if (v === ACCESS_CODE) {
+      try { localStorage.setItem(UNLOCK_KEY, String(Date.now())); } catch (e) {}
+      closeGate();
+      enterEditor();
+    } else {
+      gateErr.textContent = '邀请码不对，再试一次';
+      gateErr.classList.add('show');
+      try { gateInput.select(); } catch (e) {}
+    }
+  }
+
+  document.getElementById('gateOk').addEventListener('click', submitCode);
+  document.getElementById('gateClose').addEventListener('click', closeGate);
+  gateInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); submitCode(); }
+    else if (e.key === 'Escape') { closeGate(); }
   });
+  gateEl.addEventListener('click', function (e) { if (e.target === gateEl) closeGate(); });
+
+  btnMake.addEventListener('click', requestEditor);
 
   window.addEventListener('hashchange', function () {
-    if (/^#create/.test(location.hash)) openEditor();
+    if (/^#create/.test(location.hash)) requestEditor();
     else location.reload();
   });
 
 
   if (/^#create/.test(location.hash || '')) {
-    openEditor();
+    requestEditor();
   }
 
   window.Editor = { open: openEditor, tip: tip };

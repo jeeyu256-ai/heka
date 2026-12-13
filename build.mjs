@@ -109,4 +109,11 @@ fs.writeFileSync(path.join(dist, 'index.html'), html);
 const headers = fs.readFileSync(path.join(root, '_headers'), 'utf8');
 fs.writeFileSync(path.join(dist, '_headers'), headers);
 
+// 6) 单文件版：所有 JS 已内联，只有一个 HTML，可直接拖进浏览器或传任意静态托管
+const single = path.join(root, 'heka-single.html');
+if (fs.existsSync(single)) {
+  fs.copyFileSync(single, path.join(dist, 'heka-single.html'));
+  console.log('单文件版已输出：/heka-single.html');
+}
+
 console.log('构建完成 →', dist);
