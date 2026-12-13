@@ -1,0 +1,60 @@
+# 推送到 main 后：构建 + 发布到 Surge
+#
+# 配置（仓库 Settings → Secrets and variables → Actions）：
+#   Secrets  SURGE_TOKEN   必填，本机 `npx surge token` 得到
+#            SURGE_DOMAIN  选填，也可改用 Variables 里的同名项
+#   Variables SURGE_DOMAIN  例如 xxx.surge.sh
+#
+# 没配齐时这一步自动跳过，不会让构建变红；配好后点 Re-run 即可。
+
+name: Deploy to Surge
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SURGE_TOKEN: ${{ secrets.SURGE_TOKEN }}
+      SURGE_DOMAIN: ${{ secrets.SURGE_DOMAIN || vars.SURGE_DOMAIN }}
+      SURGE_LOGIN: ${{ secrets.SURGE_LOGIN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: 构建 dist
+        run: npm run build
+
+      - name: 检查 Surge 凭证
+        id: chk
+        run: |
+          missing=""
+          [ -z "$SURGE_TOKEN" ] && missing="$missing SURGE_TOKEN"
+          [ -z "$SURGE_DOMAIN" ] && missing="$missing SURGE_DOMAIN"
+          if [ -n "$missing" ]; then
+            echo "ok=0" >> "$GITHUB_OUTPUT"
+            echo "缺少配置:$missing —— 跳过 Surge 发布"
+          else
+            echo "ok=1" >> "$GITHUB_OUTPUT"
+            echo "目标域名: $SURGE_DOMAIN"
+          fi
+
+      - name: 发布到 Surge
+        if: steps.chk.outputs.ok == '1'
+        run: npx --yes surge ./dist "$SURGE_DOMAIN" --token "$SURGE_TOKEN"
+
+      - name: 产物清单
+        run: ls -lh dist && du -sh dist
