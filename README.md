@@ -45,7 +45,7 @@ Workers 和 Pages → 创建应用程序 → 来自 Git 仓库 → 选 `heka`，
 - `f` 发件人，`t` 收件人（各 ≤12 字）
 - `m` 祝福（≤120 字，最多 8 行，一行一句）
 
-制作端入口：页面加 `#create`，需要邀请码（默认 `HEKA-2026`，改 `src/page.html` 里的 `ACCESS_CODE`）。
+制作端入口：页面加 `#create`，需要邀请码（默认 `HK1225`，改 `src/page.html` 里的 `ACCESS_CODE`）。
 链接带 `?k=邀请码` 可免输入直接进制作端。
 
 ## 单文件版

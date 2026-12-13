@@ -957,7 +957,7 @@
 </head>
 <body>
 
-<audio id="card-bgm" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JWRybDirhoUYYHxXK15cBVDmnmT" loop preload="auto"></audio>
+<audio id="card-bgm" src="./assets/bgm.mp3" loop preload="auto"></audio>
 <script>
   (function () {
     var a = document.getElementById("card-bgm");
@@ -1173,13 +1173,13 @@
   </div>
 </div>
 
-<script src="https://fastly.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="./vendor/qrcode.js"></script>
 
 <script type="importmap">
 {
   "imports": {
-    "three": "https://fastly.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-    "three/addons/": "https://fastly.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    "three": "./vendor/three/build/three.module.js",
+    "three/addons/": "./vendor/three/examples/jsm/"
   }
 }
 </script>
@@ -3139,8 +3139,8 @@ CardData.apply();
 
   /* ---------------- 邀请码 ---------------- */
   /* 要换码只改这一行；链接后面带 ?k=邀请码 可免输入直接进制作端 */
-  var ACCESS_CODE = 'HEKA-2026';
-  var UNLOCK_KEY = 'heka.invite.ok';
+  var ACCESS_CODE = 'HK1225';
+  var UNLOCK_KEY = 'heka.invite.hk1225';
   var UNLOCK_MS = 30 * 24 * 60 * 60 * 1000; /* 解锁后记住 30 天 */
 
   var gateEl = document.getElementById('gate');
