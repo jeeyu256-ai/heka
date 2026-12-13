@@ -2,3 +2,5 @@ node_modules/
 dist/
 _t.html
 .DS_Store
+.env.local
+.env

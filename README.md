@@ -45,4 +45,31 @@ Workers 和 Pages → 创建应用程序 → 来自 Git 仓库 → 选 `heka`，
 - `f` 发件人，`t` 收件人（各 ≤12 字）
 - `m` 祝福（≤120 字，最多 8 行，一行一句）
 
-制作端入口：页面加 `#create`。
+制作端入口：页面加 `#create`，需要邀请码（默认 `HEKA-2026`，改 `src/page.html` 里的 `ACCESS_CODE`）。
+链接带 `?k=邀请码` 可免输入直接进制作端。
+
+## 单文件版
+
+`heka-single.html`：three / addons / 二维码库全部内联，666KB，只有一个 HTML，双击可开，适合传 Surge 或任何静态托管。`npm run build` 时会一并输出到 `dist/heka-single.html`。
+
+## 自动发布到 Surge
+
+推送到 `main` 后由 GitHub Actions 自动构建并发布（`.github/workflows/surge.yml`）。
+
+一次性配置，仓库 Settings → Secrets and variables → Actions 添加：
+
+| Secret | 值 |
+| --- | --- |
+| `SURGE_TOKEN` | 本机执行 `npx surge token` 得到 |
+| `SURGE_DOMAIN` | 例如 `xxx.surge.sh` |
+| `SURGE_LOGIN` | 可选，Surge 账号邮箱 |
+
+两个必填项缺失时流程自动跳过，不影响其他构建。
+
+本机一键链路（构建 → 推 GB → 发 Surge）：
+
+```bash
+cp .env.example .env.local   # 填 SURGE_DOMAIN / SURGE_TOKEN
+./deploy.sh "改了什么"
+```
+
