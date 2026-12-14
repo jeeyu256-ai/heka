@@ -3947,6 +3947,15 @@ CardData.apply();
     }
   }
 
+  function leaveGate() {
+    var edEl = document.getElementById('editor');
+    if (!(edEl && edEl.classList.contains('open')) && window.__CARD_BASE__) {
+      location.href = new URL(window.__CARD_BASE__, location.href).href;
+      return;
+    }
+    closeGate();
+  }
+
   function enterEditor() {
     if (location.hash !== '#create') location.hash = '#create';
     openEditor();
@@ -3973,12 +3982,12 @@ CardData.apply();
   }
 
   document.getElementById('gateOk').addEventListener('click', submitCode);
-  document.getElementById('gateClose').addEventListener('click', closeGate);
+  document.getElementById('gateClose').addEventListener('click', leaveGate);
   gateInput.addEventListener('keydown', function (e) {
     if (e.key === 'Enter') { e.preventDefault(); submitCode(); }
-    else if (e.key === 'Escape') { closeGate(); }
+    else if (e.key === 'Escape') { leaveGate(); }
   });
-  gateEl.addEventListener('click', function (e) { if (e.target === gateEl) closeGate(); });
+  gateEl.addEventListener('click', function (e) { if (e.target === gateEl) leaveGate(); });
 
   btnMake.addEventListener('click', requestEditor);
 
