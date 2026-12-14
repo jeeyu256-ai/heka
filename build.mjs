@@ -103,17 +103,25 @@ for (const [from, to] of swaps) {
 // 音频地址（页面里 http(s) 的 audio src 统一替换）
 html = html.replace(/src="https:\/\/media\.doubao\.com[^"]*"/, `src="${audioSrc}"`);
 
-fs.writeFileSync(path.join(dist, 'index.html'), html);
+// 5) 分模块版（三个 JS 分次请求，方便调试）放 page.html；首页用单文件版
+fs.writeFileSync(path.join(dist, 'page.html'), html);
 
-// 5) 缓存策略
+// 5.1) 缓存策略
 const headers = fs.readFileSync(path.join(root, '_headers'), 'utf8');
 fs.writeFileSync(path.join(dist, '_headers'), headers);
 
-// 6) 单文件版：所有 JS 已内联，只有一个 HTML，可直接拖进浏览器或传任意静态托管
+// 6) 单文件版：所有 JS 已内联，一个请求出全部内容
+//    首屏用它可以避免弱网下模块链加载慢、3 秒兜底先于 3D 就绪的问题
 const single = path.join(root, 'heka-single.html');
 if (fs.existsSync(single)) {
-  fs.copyFileSync(single, path.join(dist, 'heka-single.html'));
-  console.log('单文件版已输出：/heka-single.html');
+  let one = fs.readFileSync(single, 'utf8');
+  one = one.replace(/src="https:\/\/media\.doubao\.com[^"]*"/, `src="${audioSrc}"`);
+  fs.writeFileSync(path.join(dist, 'index.html'), one);
+  fs.writeFileSync(path.join(dist, 'heka-single.html'), one);
+  console.log('单文件版已作为首页输出：/index.html');
+} else {
+  fs.writeFileSync(path.join(dist, 'index.html'), html);
+  console.warn('未找到 heka-single.html，首页回退为分模块版');
 }
 
 console.log('构建完成 →', dist);

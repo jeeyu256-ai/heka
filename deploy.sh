@@ -17,6 +17,7 @@ if [ -f .env.local ]; then
 fi
 
 MSG="${1:-chore: 更新贺卡}"
+SURGE_DOMAIN="${SURGE_DOMAIN:-heka.surge.sh}"
 
 echo "==> 构建"
 npm run build
@@ -32,7 +33,7 @@ fi
 echo "==> 推送 GitHub"
 git push origin main
 
-if [ -z "${SURGE_DOMAIN:-}" ]; then
+if [ -z "$SURGE_DOMAIN" ]; then
   echo "!! 未配置 SURGE_DOMAIN，跳过 Surge 发布（GitHub 已同步）"
   exit 0
 fi

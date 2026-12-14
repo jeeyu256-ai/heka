@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       SURGE_TOKEN: ${{ secrets.SURGE_TOKEN }}
-      SURGE_DOMAIN: ${{ secrets.SURGE_DOMAIN || vars.SURGE_DOMAIN }}
+      SURGE_DOMAIN: ${{ secrets.SURGE_DOMAIN || vars.SURGE_DOMAIN || 'heka.surge.sh' }}
       SURGE_LOGIN: ${{ secrets.SURGE_LOGIN }}
     steps:
       - uses: actions/checkout@v4
