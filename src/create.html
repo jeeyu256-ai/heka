@@ -953,8 +953,7 @@
     *{ animation-duration:.01ms !important; transition-duration:.2s !important; }
   }
 </style>
-<style id="create-only">#stage,#sceneLayer,#btnViewCard,#btnMusic,#tip,#edBack{display:none!important}body{background:radial-gradient(ellipse 100% 68% at 50% -8%, #63202a 0%, #3a0e18 36%, #1b0509 68%, #080103 100%)!important;}</style>
-<style id="gate-idle">#gateIdle{position:fixed;inset:0;z-index:55;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;}#gateIdle.show{display:flex;}#gateIdle p{font-size:13px;letter-spacing:.12em;color:rgba(240,214,176,.55);}#gateReopen{padding:13px 34px;border-radius:999px;border:0;cursor:pointer;font-family:inherit;font-size:13px;letter-spacing:.2em;text-indent:.2em;color:#fbe6c0;background:#7a1a22;box-shadow:0 16px 34px -20px rgba(90,18,24,.9);}#gateReopen:active{transform:scale(.985);}</style>
+<style id="create-only">#gate{z-index:75!important}#stage,#sceneLayer,#btnViewCard,#btnMusic,#tip,#edBack{display:none!important}body{background:radial-gradient(ellipse 100% 68% at 50% -8%, #63202a 0%, #3a0e18 36%, #1b0509 68%, #080103 100%)!important;}</style>
 </head>
 <body>
 
@@ -1015,8 +1014,6 @@
 </div>
 
 <!-- ========================= 视图：邀请码 ========================= -->
-<div id="gateIdle"><p>进入制作需要邀请码</p><button id="gateReopen" type="button">输 入 邀 请 码</button></div>
-
 <div class="gate" id="gate" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
   <div class="gateBox">
     <button class="gateClose" id="gateClose" type="button" aria-label="关闭">
@@ -3807,8 +3804,6 @@ CardData.apply();
   }
 
   function openEditor() {
-    var idleHide2 = document.getElementById('gateIdle');
-    if (idleHide2) idleHide2.classList.remove('show');
     if (!ed) return;
     ed.classList.add('open');
     ed.setAttribute('aria-hidden', 'false');
@@ -3853,6 +3848,7 @@ CardData.apply();
   });
 
   document.getElementById('btnGen').addEventListener('click', function () {
+    if (!isUnlocked()) { openGate(); return; }
     closeCardPreview();
     cardLayerEl.classList.remove('show');
     var data = currentData();
@@ -3935,8 +3931,6 @@ CardData.apply();
   }
 
   function openGate() {
-    var idleHide = document.getElementById('gateIdle');
-    if (idleHide) idleHide.classList.remove('show');
     gateErr.classList.remove('show');
     gateInput.value = '';
     gateEl.classList.add('open');
@@ -3949,11 +3943,6 @@ CardData.apply();
     gateEl.classList.remove('open');
     gateEl.setAttribute('aria-hidden', 'true');
     document.documentElement.style.overflow = '';
-    var idleEl = document.getElementById('gateIdle');
-    if (idleEl) {
-      var edNowOpen = document.getElementById('editor').classList.contains('open');
-      idleEl.classList.toggle('show', !edNowOpen);
-    }
     if (/^#create/.test(location.hash || '')) {
       try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
     }
@@ -3986,8 +3975,6 @@ CardData.apply();
 
   document.getElementById('gateOk').addEventListener('click', submitCode);
   document.getElementById('gateClose').addEventListener('click', closeGate);
-  var gateReopenEl = document.getElementById('gateReopen');
-  if (gateReopenEl) gateReopenEl.addEventListener('click', openGate);
   gateInput.addEventListener('keydown', function (e) {
     if (e.key === 'Enter') { e.preventDefault(); submitCode(); }
     else if (e.key === 'Escape') { closeGate(); }
@@ -4001,6 +3988,7 @@ CardData.apply();
     else location.reload();
   });
 
+  openEditor();
   requestEditor();
 
   window.Editor = { open: openEditor, tip: tip };
