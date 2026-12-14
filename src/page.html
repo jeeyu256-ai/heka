@@ -626,7 +626,6 @@
   }
   .cardBtn:active{ transform:scale(.97); }
 
-
   /* ============================================================
      四、右下角圆形小按钮 + 轻提示
      ============================================================ */
@@ -1004,29 +1003,6 @@
         <path d="M8.3 10.7l7.4-3.9M8.3 13.3l7.4 3.9"/>
       </svg>
     </button>
-    <button id="btnMake" class="cornerBtn" aria-label="制作贺卡" title="制作自己的贺卡">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M4 20h4L19.2 8.8a2.1 2.1 0 0 0 0-3l-1-1a2.1 2.1 0 0 0-3 0L4 16v4z"/>
-        <path d="M14.6 5.4l4 4"/>
-      </svg>
-    </button>
-  </div>
-</div>
-
-<!-- ========================= 视图：邀请码 ========================= -->
-<div class="gate" id="gate" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
-  <div class="gateBox">
-    <button class="gateClose" id="gateClose" type="button" aria-label="关闭">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-        <path d="M6 6l12 12M18 6L6 18"/>
-      </svg>
-    </button>
-    <div class="gateEyebrow">INVITATION</div>
-    <h3 id="gateTitle">输 入 邀 请 码</h3>
-    <p class="gateTip">拿到邀请码后，就能做一张自己的贺卡。</p>
-    <input id="gateInput" class="gateInput" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32" placeholder="请输入邀请码">
-    <div class="gateErr" id="gateErr">邀请码不对，再试一次</div>
-    <button class="gateBtn" id="gateOk" type="button">进 入 制 作</button>
   </div>
 </div>
 
@@ -1101,77 +1077,6 @@
 </div>
 
 <div class="tip" id="tip"></div>
-
-<!-- ========================= 视图：制作端 ========================= -->
-<div id="editor" class="editor" aria-hidden="true">
-  <div class="edWrap">
-    <button class="edBack" id="edBack">← 返回观看页</button>
-
-    <header class="edHead">
-      <span class="script">Christmas Card</span>
-      <h1>制 作 圣 诞 贺 卡</h1>
-      <p>写下祝福、填上你们的名字，生成一条专属链接。<br>对方打开，就是一封会拆开的信。</p>
-    </header>
-
-    <div class="edGrid">
-      <section class="panel">
-        <div class="field">
-          <span class="lbl">圣 诞 树 样 式</span>
-          <div class="themes" id="themes">
-            <button class="themeBtn on" type="button" data-theme="gold"><i></i>香槟金</button>
-            <button class="themeBtn" type="button" data-theme="white"><i></i>银河白</button>
-            <button class="themeBtn" type="button" data-theme="blue"><i></i>冰川蓝</button>
-          </div>
-        </div>
-
-        <label class="field">
-          <span class="lbl">送 给</span>
-          <input id="inTo" type="text" maxlength="12" placeholder="TA 的名字" autocomplete="off" />
-        </label>
-
-        <label class="field">
-          <span class="lbl">来 自</span>
-          <input id="inFrom" type="text" maxlength="12" placeholder="你的名字" autocomplete="off" />
-        </label>
-
-        <label class="field">
-          <span class="lbl"><span>祝 福 内 容</span><span class="cnt" id="msgCnt">0 / 120</span></span>
-          <textarea id="inMsg" maxlength="120" placeholder="一行一句，最多 120 字。&#10;留空则使用默认祝福。"></textarea>
-        </label>
-
-        <div class="chips">
-          <button class="chip" type="button" data-tpl="0">温柔一封</button>
-          <button class="chip" type="button" data-tpl="1">好运送你</button>
-          <button class="chip" type="button" data-tpl="2">简短一句</button>
-        </div>
-
-        <div class="edActions">
-          <button class="btnMain" id="btnGen">生 成 贺 卡</button>
-          <button class="btnGhost" id="btnPreview">预 览</button>
-        </div>
-      </section>
-    </div>
-  </div>
-
-  <div class="result" id="result">
-    <div class="resultBox">
-      <button class="rClose" id="rClose" aria-label="关闭" title="关闭">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
-          <path d="M6 6l12 12M18 6L6 18"/>
-        </svg>
-      </button>
-      <span class="rEyebrow">贺 卡 已 生 成</span>
-      <h3>把它发给 TA</h3>
-      <p class="rTip">链接里已经带着你的祝福，<br>对方打开就能拆信。</p>
-      <div class="rLink" id="rLink"></div>
-      <div class="rQr" id="rQr"></div>
-      <div class="rActions">
-        <button class="rCopy" id="rCopy">复 制 链 接</button>
-        <a class="rOpen" id="rOpen" target="_blank" rel="noopener">先 看 一 眼</a>
-      </div>
-    </div>
-  </div>
-</div>
 
 <script src="https://fastly.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 
@@ -1270,7 +1175,6 @@ let themeKey = (window.CardData && CardData.active && CardData.active.s) || 'gol
 if (!PALETTES[themeKey]) themeKey = 'gold';
 let P = PALETTES[themeKey];
 
-
 /* ============================================================
    0. 渲染器 / 场景 / 相机
    ============================================================ */
@@ -1284,8 +1188,6 @@ renderer.toneMappingExposure = P.exposure;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
-
-
 
 /* 程序化环境贴图：让金球/红球有清晰的反射高光，避免变成一团糊光 */
 function buildEnv(pal) {
@@ -2668,7 +2570,6 @@ function applyTheme(key, silent) {
 
   snowMat.color.setHex(pal.snow);
 
-
   const oldFloor = floorGlow.material.map;
   floorGlow.material.map = radialTexture(pal.floor, 512);
   floorGlow.material.needsUpdate = true;
@@ -2771,7 +2672,16 @@ window.CardData = (function () {
   }
 
   function link(data) {
-    return location.origin + location.pathname + location.search + '#d=' + encode(data);
+    /* 制作页里生成链接要指向观看页：__CARD_BASE__（如 'index.html'）由页面设置 */
+    var href;
+    if (window.__CARD_BASE__) {
+      href = new URL(window.__CARD_BASE__, location.href).href;
+    } else if (location.origin === 'null') {
+      href = location.href;            /* file:// 本地预览 */
+    } else {
+      href = location.origin + location.pathname;   /* 不带 ?k= 等查询串 */
+    }
+    return href.split('#')[0] + '#d=' + encode(data);
   }
 
   function esc(str) {
@@ -2965,160 +2875,10 @@ CardData.apply();
     }
   }
 
-  /* ---------------- 编辑页 ---------------- */
-  var themesEl = document.getElementById('themes');
-  var curTheme = (CardData.active && CardData.active.s) || 'gold';
-
-  function setTheme(key) {
-    curTheme = key;
-    if (!themesEl) return;
-    Array.prototype.forEach.call(themesEl.querySelectorAll('.themeBtn'), function (b) {
-      b.classList.toggle('on', b.getAttribute('data-theme') === key);
-    });
-    if (window.xmasSetTheme) window.xmasSetTheme(key);
-  }
-
-  if (themesEl) {
-    themesEl.addEventListener('click', function (e) {
-      var b = e.target.closest ? e.target.closest('.themeBtn') : null;
-      if (!b) return;
-      setTheme(b.getAttribute('data-theme'));
-      tip('已选：' + b.textContent.trim() + '　圣诞树');
-    });
-    setTheme(curTheme);
-  }
-
-  var ed        = document.getElementById('editor');
-  var inTo      = document.getElementById('inTo');
-  var inFrom    = document.getElementById('inFrom');
-  var inMsg     = document.getElementById('inMsg');
-  var msgCnt    = document.getElementById('msgCnt');
-  var result    = document.getElementById('result');
-  var rLink     = document.getElementById('rLink');
-  var rQr       = document.getElementById('rQr');
-  var rOpen     = document.getElementById('rOpen');
-  var curLink   = '';
-
-  var TEMPLATES = [
-    '愿今夜的雪，落得慢一些；\n愿灯下的人，笑得久一些。\n愿你来年所求皆如愿，\n所行化坦途，所遇皆温柔。',
-    '把这一年的好运气，\n都折成今晚的礼物。\n圣诞快乐，岁岁平安。',
-    '灯火可亲，愿你安好。\n雪落无声，愿你所愿皆成。'
-  ];
-
-  function updateCnt() {
-    msgCnt.textContent = inMsg.value.length + ' / 120';
-  }
-
-  function currentData() {
-    return {
-      s: curTheme,
-      from: (inFrom.value || '').trim() || '圣诞老人',
-      to: (inTo.value || '').trim() || '你',
-      msg: (inMsg.value || '').trim()
-    };
-  }
-
-  /* 预览：直接把当前填写的内容填进真实贺卡弹窗 */
-  var cardLayerEl = document.getElementById('cardLayer');
-  var cardBtnEl   = document.getElementById('cardClose');
-  var CARD_BTN_TEXT = cardBtnEl.textContent;
-
-  function openCardPreview() {
-    CardData.apply(currentData());
-    document.body.classList.add('previewing');
-    cardBtnEl.textContent = '关 闭 预 览';
-    cardLayerEl.classList.add('show');
-  }
-
-  function closeCardPreview() {
-    if (!document.body.classList.contains('previewing')) return;
-    document.body.classList.remove('previewing');
-    cardBtnEl.textContent = CARD_BTN_TEXT;
-    CardData.apply(CardData.active);
-  }
-
-  function openEditor() {
-    if (!ed) return;
-    ed.classList.add('open');
-    ed.setAttribute('aria-hidden', 'false');
-    document.documentElement.style.overflow = 'hidden';
-    if (window.xmasPause) window.xmasPause();
-    updateCnt();
-  }
-
-  function backToViewer() {
-    if (CardData.hasData) location.href = CardData.link(CardData.active);
-    else location.href = location.pathname + location.search;
-  }
-
-  /* 预填当前链接里的内容（从某张贺卡进来时可继续改） */
-  (function prefill() {
-    inTo.value = CardData.active.to === '你' ? '' : CardData.active.to;
-    inFrom.value = CardData.active.from === '圣诞老人' ? '' : CardData.active.from;
-    inMsg.value = CardData.active.msg || '';
-  })();
-
-  inMsg.addEventListener('input', updateCnt);
-
-  document.querySelectorAll('.chip').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var i = parseInt(btn.getAttribute('data-tpl'), 10) || 0;
-      inMsg.value = TEMPLATES[i] || '';
-      updateCnt();
-      inMsg.focus();
-    });
-  });
-
-  document.getElementById('btnPreview').addEventListener('click', openCardPreview);
-
-  /* 预览弹窗关闭后还原真实数据 */
-  cardLayerEl.addEventListener('click', function (e) {
-    if (e.target === cardLayerEl || (e.target.closest && e.target.closest('#cardClose'))) {
-      setTimeout(closeCardPreview, 0);
-    }
-  }, true);
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') setTimeout(closeCardPreview, 0);
-  });
-
-  document.getElementById('btnGen').addEventListener('click', function () {
-    closeCardPreview();
-    cardLayerEl.classList.remove('show');
-    var data = currentData();
-    curLink = CardData.link(data);
-    rLink.textContent = curLink;
-    rOpen.href = curLink;
-    rQr.innerHTML = '';
-
-    if (window.qrcode) {
-      try {
-        var q = qrcode(0, 'M');
-        q.addData(curLink);
-        q.make();
-        rQr.innerHTML = q.createImgTag(4, 8);
-      } catch (e) { rQr.innerHTML = ''; }
-    }
-    result.classList.add('open');
-  });
-
-  document.getElementById('rCopy').addEventListener('click', function () {
-    copyText(curLink, function (ok) {
-      tip(ok ? '链接已复制，发给 TA 吧' : '复制失败，请长按链接手动复制');
-    });
-  });
-
-  document.getElementById('rClose').addEventListener('click', function () {
-    result.classList.remove('open');
-  });
-  result.addEventListener('click', function (e) {
-    if (e.target === result) result.classList.remove('open');
-  });
-
-  document.getElementById('edBack').addEventListener('click', backToViewer);
+  
 
   /* ---------------- 观看页右下角 ---------------- */
   var btnShare = document.getElementById('btnShare');
-  var btnMake = document.getElementById('btnMake');
 
   btnShare.addEventListener('click', function () {
     var url = location.href;
@@ -3137,94 +2897,11 @@ CardData.apply();
     }
   });
 
-  /* ---------------- 邀请码 ---------------- */
-  /* 要换码只改这一行；链接后面带 ?k=邀请码 可免输入直接进制作端 */
-  var ACCESS_CODE = 'HK1225';
-  var UNLOCK_KEY = 'heka.invite.hk1225';
-  var UNLOCK_MS = 30 * 24 * 60 * 60 * 1000; /* 解锁后记住 30 天 */
+  
 
-  var gateEl = document.getElementById('gate');
-  var gateInput = document.getElementById('gateInput');
-  var gateErr = document.getElementById('gateErr');
+  /* 观看页：换了分享链接的数据就重载 */
+  window.addEventListener('hashchange', function () { location.reload(); });
 
-  function isUnlocked() {
-    try {
-      var k = new URLSearchParams(location.search).get('k');
-      if (k && k.trim().toUpperCase() === ACCESS_CODE) {
-        try { localStorage.setItem(UNLOCK_KEY, String(Date.now())); } catch (e) {}
-        return true;
-      }
-    } catch (e) {}
-    try {
-      var t = parseInt(localStorage.getItem(UNLOCK_KEY), 10) || 0;
-      return t > 0 && (Date.now() - t) < UNLOCK_MS;
-    } catch (e) { return false; }
-  }
-
-  function openGate() {
-    gateErr.classList.remove('show');
-    gateInput.value = '';
-    gateEl.classList.add('open');
-    gateEl.setAttribute('aria-hidden', 'false');
-    document.documentElement.style.overflow = 'hidden';
-    setTimeout(function () { try { gateInput.focus(); } catch (e) {} }, 80);
-  }
-
-  function closeGate() {
-    gateEl.classList.remove('open');
-    gateEl.setAttribute('aria-hidden', 'true');
-    document.documentElement.style.overflow = '';
-    if (/^#create/.test(location.hash || '')) {
-      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
-    }
-  }
-
-  function enterEditor() {
-    if (location.hash !== '#create') location.hash = '#create';
-    openEditor();
-    ed.scrollTop = 0;
-  }
-
-  function requestEditor() {
-    if (isUnlocked()) { closeGate(); enterEditor(); return; }
-    openGate();
-  }
-
-  function submitCode() {
-    var v = (gateInput.value || '').trim().toUpperCase();
-    if (!v) { gateErr.textContent = '请先输入邀请码'; gateErr.classList.add('show'); return; }
-    if (v === ACCESS_CODE) {
-      try { localStorage.setItem(UNLOCK_KEY, String(Date.now())); } catch (e) {}
-      closeGate();
-      enterEditor();
-    } else {
-      gateErr.textContent = '邀请码不对，再试一次';
-      gateErr.classList.add('show');
-      try { gateInput.select(); } catch (e) {}
-    }
-  }
-
-  document.getElementById('gateOk').addEventListener('click', submitCode);
-  document.getElementById('gateClose').addEventListener('click', closeGate);
-  gateInput.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') { e.preventDefault(); submitCode(); }
-    else if (e.key === 'Escape') { closeGate(); }
-  });
-  gateEl.addEventListener('click', function (e) { if (e.target === gateEl) closeGate(); });
-
-  btnMake.addEventListener('click', requestEditor);
-
-  window.addEventListener('hashchange', function () {
-    if (/^#create/.test(location.hash)) requestEditor();
-    else location.reload();
-  });
-
-
-  if (/^#create/.test(location.hash || '')) {
-    requestEditor();
-  }
-
-  window.Editor = { open: openEditor, tip: tip };
 })();
 </script>
 </body>

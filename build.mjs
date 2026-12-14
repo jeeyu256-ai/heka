@@ -124,4 +124,14 @@ if (fs.existsSync(single)) {
   console.warn('未找到 heka-single.html，首页回退为分模块版');
 }
 
+// 7) 三页拆分版：制作页 + 入口页（独立单文件，直接拷进 dist）
+for (const name of ['create.html', 'start.html']) {
+  const srcPath = path.join(root, 'src', name);
+  if (!fs.existsSync(srcPath)) { console.warn('缺少', name); continue; }
+  let page = fs.readFileSync(srcPath, 'utf8');
+  page = page.replace(/src="https:\/\/media\.doubao\.com[^"]*"/, `src="${audioSrc}"`);
+  fs.writeFileSync(path.join(dist, name), page);
+  console.log('已输出：/' + name);
+}
+
 console.log('构建完成 →', dist);
