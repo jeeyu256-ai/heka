@@ -62,19 +62,44 @@ for (const [dir, name] of ADDONS) {
 // 2) qrcode
 copy(QRCODE, path.join(dist, 'vendor/qrcode.js'));
 
-// 3) 背景音乐
+// 3) 背景音乐（默认）：优先用仓库里自带的 assets/bgm.mp3，没有则下载到 dist/assets/bgm.mp3
 let audioSrc = BGM_REMOTE;
 try {
-  const res = await fetch(BGM_REMOTE, { redirect: 'follow' });
-  if (!res.ok) throw new Error('HTTP ' + res.status);
-  const buf = Buffer.from(await res.arrayBuffer());
+  const localBgm = path.join(root, 'assets/bgm.mp3');
+  let buf;
+  if (fs.existsSync(localBgm)) {
+    buf = fs.readFileSync(localBgm);
+  } else {
+    const res = await fetch(BGM_REMOTE, { redirect: 'follow' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    buf = Buffer.from(await res.arrayBuffer());
+  }
   if (buf.length < 100 * 1024) throw new Error('文件过小，可能下载失败');
   fs.mkdirSync(path.join(dist, 'assets'), { recursive: true });
   fs.writeFileSync(path.join(dist, 'assets/bgm.mp3'), buf);
   audioSrc = './assets/bgm.mp3';
-  console.log('背景音乐已下载：', (buf.length / 1024 / 1024).toFixed(2), 'MB');
+  console.log('背景音乐已就绪：', (buf.length / 1024 / 1024).toFixed(2), 'MB');
 } catch (err) {
   console.warn('背景音乐下载失败，回退到远端地址：', err.message);
+}
+
+// 3.1) 第二首背景音乐「圣诞结」：仓库 assets/bgm2.mp3 存在才启用
+const bgm2Local = path.join(root, 'assets/bgm2.mp3');
+const hasBgm2 = fs.existsSync(bgm2Local) && fs.statSync(bgm2Local).size > 50 * 1024;
+if (hasBgm2) {
+  fs.mkdirSync(path.join(dist, 'assets'), { recursive: true });
+  fs.copyFileSync(bgm2Local, path.join(dist, 'assets/bgm2.mp3'));
+  console.log('第二首背景音乐：', (fs.statSync(bgm2Local).size / 1024 / 1024).toFixed(2), 'MB');
+} else {
+  console.warn('未找到 assets/bgm2.mp3，第二首音乐暂不可用');
+}
+const TRACKS_OLD = 'var TRACKS = { d: REMOTE, j: "__BGM_J__" };';
+const TRACKS_LOCAL = hasBgm2
+  ? 'var TRACKS = { d: "./assets/bgm.mp3", j: "./assets/bgm2.mp3" };'
+  : 'var TRACKS = { d: "./assets/bgm.mp3", j: "__BGM_J__" };';
+function wireAudio(page) {
+  if (!page.includes(TRACKS_OLD)) console.warn('未匹配到音乐配置行 TRACKS');
+  return page.split(TRACKS_OLD).join(TRACKS_LOCAL);
 }
 
 // 4) 改写页面
@@ -100,8 +125,8 @@ for (const [from, to] of swaps) {
   html = html.split(from).join(to);
 }
 
-// 音频地址（页面里 http(s) 的 audio src 统一替换）
-html = html.replace(/src="https:\/\/media\.doubao\.com[^"]*"/, `src="${audioSrc}"`);
+// 音乐地址：默认曲走本地 assets，第二首见 TRACKS_LOCAL
+html = wireAudio(html);
 
 // 5) 分模块版（三个 JS 分次请求，方便调试）放 page.html；首页用单文件版
 fs.writeFileSync(path.join(dist, 'page.html'), html);
@@ -115,7 +140,7 @@ fs.writeFileSync(path.join(dist, '_headers'), headers);
 const single = path.join(root, 'heka-single.html');
 if (fs.existsSync(single)) {
   let one = fs.readFileSync(single, 'utf8');
-  one = one.replace(/src="https:\/\/media\.doubao\.com[^"]*"/, `src="${audioSrc}"`);
+  one = wireAudio(one);
   fs.writeFileSync(path.join(dist, 'index.html'), one);
   fs.writeFileSync(path.join(dist, 'heka-single.html'), one);
   console.log('单文件版已作为首页输出：/index.html');
@@ -129,9 +154,15 @@ for (const name of ['create.html', 'start.html']) {
   const srcPath = path.join(root, 'src', name);
   if (!fs.existsSync(srcPath)) { console.warn('缺少', name); continue; }
   let page = fs.readFileSync(srcPath, 'utf8');
-  page = page.replace(/src="https:\/\/media\.doubao\.com[^"]*"/, `src="${audioSrc}"`);
+  page = wireAudio(page);
   fs.writeFileSync(path.join(dist, name), page);
   console.log('已输出：/' + name);
+}
+
+// 8) 微信分享用的封面图 / 海报 / robots
+for (const name of ['share-cover.png', 'share-poster.png', 'robots.txt']) {
+  const from = path.join(root, name);
+  if (fs.existsSync(from)) fs.copyFileSync(from, path.join(dist, name));
 }
 
 console.log('构建完成 →', dist);

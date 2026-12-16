@@ -5,6 +5,25 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
 <meta name="theme-color" content="#0a0102" />
 <title>圣诞贺卡 · 致亲爱的你</title>
+<!-- 微信 / 社交分享卡片信息：直接粘贴链接到聊天框时显示图文卡片 -->
+<meta name="description" content="一封信，一棵会长出来的树。把想说的话，送到对方手机上。" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="圣诞贺卡" />
+<meta property="og:title" content="圣诞贺卡 · 做一张属于你的贺卡" />
+<meta property="og:description" content="一封信，一棵会长出来的树。把想说的话，送到对方手机上。" />
+<meta property="og:url" content="https://heka.surge.sh/create.html" />
+<meta property="og:image" content="https://heka.surge.sh/share-cover.png" />
+<meta property="og:image:secure_url" content="https://heka.surge.sh/share-cover.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="600" />
+<meta property="og:image:height" content="600" />
+<meta itemprop="name" content="圣诞贺卡 · 做一张属于你的贺卡" />
+<meta itemprop="description" content="一封信，一棵会长出来的树。把想说的话，送到对方手机上。" />
+<meta itemprop="image" content="https://heka.surge.sh/share-cover.png" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="圣诞贺卡 · 做一张属于你的贺卡" />
+<meta name="twitter:description" content="一封信，一棵会长出来的树。把想说的话，送到对方手机上。" />
+<meta name="twitter:image" content="https://heka.surge.sh/share-cover.png" />
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@300;400;600&family=Great+Vibes&display=swap" />
 <style>
   :root{
@@ -767,6 +786,8 @@
   .themeBtn[data-theme="gold"] i{ background:linear-gradient(135deg,#fff3d0,#d8a341); }
   .themeBtn[data-theme="white"] i{ background:linear-gradient(135deg,#ffffff,#afbec9); }
   .themeBtn[data-theme="blue"] i{ background:linear-gradient(135deg,#d8f0ff,#2f7fd0); }
+  .themeBtn[data-audio="d"] i{ background:linear-gradient(135deg,#fff3d0,#d8a341); }
+  .themeBtn[data-audio="j"] i{ background:linear-gradient(135deg,#ffe1e6,#cf4a5e); }
   .themeBtn:hover{ color:#ffe6bd; background:rgba(255,255,255,.12); }
   .themeBtn.on{
     color:#2a0d0a;
@@ -957,15 +978,48 @@
 </head>
 <body>
 
-<audio id="card-bgm" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JWRybDirhoUYYHxXK15cBVDmnmT" loop preload="auto"></audio>
+<audio id="card-bgm" loop preload="auto"></audio>
 <script>
   (function () {
     var a = document.getElementById("card-bgm");
+    if (!a) return;
     a.volume = 0.4;
-    // 线上优先用同目录 assets/bgm.mp3；若该文件缺失，回落到托管地址，避免没声音
-    var FALLBACK = "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JWRybDirhoUYYHxXK15cBVDmnmT";
+    // 默认音乐：我们祝你圣诞快乐（钢琴）。站内版由打包脚本改成本地 assets/bgm.mp3
+    var REMOTE = "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JWRybDirhoUYYHxXK15cBVDmnmT";
+    // 背景音乐两首：d = 默认，j = 圣诞结（__BGM_J__ 由打包脚本替换为实际地址）
+    var TRACKS = { d: REMOTE, j: "__BGM_J__" };
+    var cur = "";
+    var pvTimer = 0;
+    function playSafe() { var p = a.play(); if (p && p.catch) p.catch(function () {}); }
+    function hasJ() { return !!(TRACKS.j && TRACKS.j.indexOf("__BGM_J__") !== 0); }
+    window.xmasSetTrack = function (key, play) {
+      if (key !== "j" || !hasJ()) key = "d";
+      if (cur !== key) {
+        cur = key;
+        a.src = TRACKS[key];
+        try { a.load(); } catch (e) {}
+      }
+      if (play) playSafe();
+      return key;
+    };
+    window.xmasGetTrack = function () { return cur || "d"; };
+    // 制作页试听：切到指定曲子，从头发声 4 秒后自动停
+    window.xmasPreviewTrack = function (key) {
+      key = window.xmasSetTrack(key, false);
+      clearTimeout(pvTimer);
+      try { a.pause(); } catch (e) {}
+      try { a.currentTime = 0; } catch (e) {}
+      playSafe();
+      pvTimer = setTimeout(function () { try { a.pause(); } catch (e) {} }, 4200);
+      return key;
+    };
+    // 本地音频缺失时回落到默认托管地址，避免没声音
     a.addEventListener("error", function () {
-      if (a.src.indexOf("media.doubao.com") < 0) { a.src = FALLBACK; a.load(); }
+      if (a.src !== REMOTE) {
+        cur = "d"; a.src = REMOTE;
+        try { a.load(); } catch (e) {}
+        if (a.__wantPlay) playSafe();
+      }
     });
   })();
 </script>
@@ -1121,6 +1175,14 @@
             <button class="themeBtn on" type="button" data-theme="gold"><i></i>香槟金</button>
             <button class="themeBtn" type="button" data-theme="white"><i></i>银河白</button>
             <button class="themeBtn" type="button" data-theme="blue"><i></i>冰川蓝</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="lbl">背 景 音 乐</span>
+          <div class="themes" id="musicPick">
+            <button class="themeBtn on" type="button" data-audio="d"><i></i>圣诞快乐（默认）</button>
+            <button class="themeBtn" type="button" data-audio="j"><i></i>圣诞结</button>
           </div>
         </div>
 
@@ -3482,7 +3544,7 @@ var qrcode = function() {
    互不影响，也不需要服务器存数据。
    ============================================================ */
 window.CardData = (function () {
-  var FALLBACK = { v: 1, s: 'gold', from: '圣诞老人', to: '你', msg: '' };
+  var FALLBACK = { v: 1, s: 'gold', a: 'd', from: '圣诞老人', to: '你', msg: '' };
 
   function toB64Url(str) {
     var bytes = new TextEncoder().encode(str);
@@ -3503,6 +3565,7 @@ window.CardData = (function () {
     return toB64Url(JSON.stringify({
       v: 1,
       s: /^(gold|white|blue)$/.test(d.s || '') ? d.s : 'gold',
+      a: /^(d|j)$/.test(d.audio || '') ? d.audio : 'd',
       f: String(d.from || '').slice(0, 12),
       t: String(d.to || '').slice(0, 12),
       m: String(d.msg || '').slice(0, 120)
@@ -3515,6 +3578,7 @@ window.CardData = (function () {
       return {
         v: 1,
         s: /^(gold|white|blue)$/.test(o.s || '') ? o.s : 'gold',
+        audio: /^(d|j)$/.test(o.a || '') ? o.a : 'd',
         from: String(o.f || FALLBACK.from).slice(0, 12),
         to: String(o.t || FALLBACK.to).slice(0, 12),
         msg: String(o.m || '').slice(0, 120)
@@ -3559,6 +3623,7 @@ window.CardData = (function () {
 
   function apply(d) {
     var src = d || active;
+    if (window.xmasSetTrack) window.xmasSetTrack(src.audio || 'd', false);
     document.querySelectorAll('[data-name]').forEach(function (el) {
       var key = el.getAttribute('data-name');
       var val = src[key];
@@ -3754,6 +3819,34 @@ CardData.apply();
     setTheme(curTheme);
   }
 
+  /* ---------------- 背景音乐选择 ---------------- */
+  var musicEl = document.getElementById('musicPick');
+  var curAudio = (CardData.active && CardData.active.audio) || 'd';
+
+  function setAudio(key, preview) {
+    if (key !== 'j') key = 'd';
+    curAudio = key;
+    if (musicEl) {
+      Array.prototype.forEach.call(musicEl.querySelectorAll('.themeBtn'), function (b) {
+        b.classList.toggle('on', b.getAttribute('data-audio') === key);
+      });
+    }
+    if (window.xmasSetTrack) window.xmasSetTrack(key, false);
+    if (preview && window.xmasPreviewTrack) window.xmasPreviewTrack(key);
+  }
+
+  if (musicEl) {
+    musicEl.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.themeBtn') : null;
+      if (!b) return;
+      var key = b.getAttribute('data-audio');
+      if (key !== 'd' && !(window.xmasSetTrack && window.xmasPreviewTrack)) return;
+      setAudio(key, true);
+      tip('已选：' + b.textContent.trim() + '　试听中');
+    });
+    setAudio(curAudio, false);
+  }
+
   var ed        = document.getElementById('editor');
   var inTo      = document.getElementById('inTo');
   var inFrom    = document.getElementById('inFrom');
@@ -3778,6 +3871,7 @@ CardData.apply();
   function currentData() {
     return {
       s: curTheme,
+      audio: curAudio,
       from: (inFrom.value || '').trim() || '圣诞老人',
       to: (inTo.value || '').trim() || '你',
       msg: (inMsg.value || '').trim()
